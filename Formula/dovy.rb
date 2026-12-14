@@ -3,7 +3,6 @@
 class Dovy < Formula
   desc "Compiler, build tool and language server for the Dovy language"
   homepage "https://dovy.cc"
-  version "0.1.0"
   license any_of: ["MIT", "Apache-2.0"]
 
   livecheck do
