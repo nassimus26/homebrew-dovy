@@ -1,0 +1,39 @@
+# Installs the formula from this tap and runs its test block on macOS
+# (Apple silicon and Intel) and Linux.
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - name: Install, test and audit
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"; fi
+          export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1
+          brew tap nassimus26/dovy "$GITHUB_WORKSPACE"
+          brew style nassimus26/dovy
+          brew install nassimus26/dovy/dovy
+          brew test nassimus26/dovy/dovy
+          brew audit --strict nassimus26/dovy/dovy
+          brew uninstall dovy

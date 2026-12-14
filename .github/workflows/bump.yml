@@ -1,0 +1,94 @@
+# Publishes each release of nassimus26/dovy in this tap.
+#
+# The release workflow of nassimus26/dovy dispatches `dovy-release` here
+# when it has a PACKAGES_TOKEN; otherwise the schedule picks the release up
+# within the hour. Run it by hand to publish (or re-publish) a given tag.
+name: Bump formula
+
+on:
+  repository_dispatch:
+    types: [dovy-release]
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag of nassimus26/dovy, e.g. v0.1.1 (empty: the latest release)"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bump
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.render.outputs.changed }}
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Find the release
+        id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WANTED: ${{ github.event.client_payload.tag || inputs.tag }}
+        run: |
+          if [ -n "$WANTED" ]; then
+            tag="$WANTED"
+            json="$(gh api "repos/nassimus26/dovy/releases/tags/$tag")"
+          else
+            json="$(gh api repos/nassimus26/dovy/releases/latest)"
+            tag="$(printf '%s' "$json" | jq -r .tag_name)"
+          fi
+          if [ "$(printf '%s' "$json" | jq -r '.draft or .prerelease')" = true ]; then
+            echo "$tag is a draft or a pre-release: not published in the tap" >&2
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Release: $tag"
+      - name: Render the formula
+        id: render
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/SHA256SUMS" \
+            "https://github.com/nassimus26/dovy/releases/download/$TAG/SHA256SUMS"
+          scripts/render-formula.sh "$TAG" "$RUNNER_TEMP/SHA256SUMS" > Formula/dovy.rb
+          if git diff --quiet; then
+            echo "Formula/dovy.rb is already at $TAG"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git diff
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Commit
+        if: steps.render.outputs.changed == 'true'
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qam "dovy ${TAG#v}"
+      - name: Install and test before publishing
+        if: steps.render.outputs.changed == 'true'
+        run: |
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1
+          brew tap nassimus26/dovy "$GITHUB_WORKSPACE"
+          brew install nassimus26/dovy/dovy
+          brew test nassimus26/dovy/dovy
+          brew audit --strict nassimus26/dovy/dovy
+      - name: Publish
+        if: steps.render.outputs.changed == 'true'
+        run: git push origin HEAD:main
+
+  test:
+    needs: bump
+    if: needs.bump.outputs.changed == 'true'
+    uses: ./.github/workflows/test.yml
+    with:
+      ref: main
