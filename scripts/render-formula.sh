@@ -16,21 +16,26 @@ case "${tag}" in v[0-9]*) ;; *)
   ;;
 esac
 
-sum()
-{
-  s="$(awk -v f="dovy-$1.tar.gz" '$2 == f || $2 == "*" f { print $1 }' "${sums}")"
-  printf '%s' "${s}" | grep -Eq '^[0-9a-f]{64}$' || {
-    echo "${sums} has no checksum for dovy-$1.tar.gz" >&2; exit 1
-  }
+macos_arm64="$(awk -v f="dovy-macos-arm64.tar.gz" '$2 == f || $2 == "*" f { print $1 }' "${sums}")"
+printf '%s' "${macos_arm64}" | grep -Eq '^[0-9a-f]{64}$' || {
+  echo "${sums} has no checksum for dovy-macos-arm64.tar.gz" >&2
+  exit 1
 }
-sum macos-arm64
-macos_arm64="${s}"
-sum macos-x64
-macos_x64="${s}"
-sum linux-arm64
-linux_arm64="${s}"
-sum linux-x64
-linux_x64="${s}"
+macos_x64="$(awk -v f="dovy-macos-x64.tar.gz" '$2 == f || $2 == "*" f { print $1 }' "${sums}")"
+printf '%s' "${macos_x64}" | grep -Eq '^[0-9a-f]{64}$' || {
+  echo "${sums} has no checksum for dovy-macos-x64.tar.gz" >&2
+  exit 1
+}
+linux_arm64="$(awk -v f="dovy-linux-arm64.tar.gz" '$2 == f || $2 == "*" f { print $1 }' "${sums}")"
+printf '%s' "${linux_arm64}" | grep -Eq '^[0-9a-f]{64}$' || {
+  echo "${sums} has no checksum for dovy-linux-arm64.tar.gz" >&2
+  exit 1
+}
+linux_x64="$(awk -v f="dovy-linux-x64.tar.gz" '$2 == f || $2 == "*" f { print $1 }' "${sums}")"
+printf '%s' "${linux_x64}" | grep -Eq '^[0-9a-f]{64}$' || {
+  echo "${sums} has no checksum for dovy-linux-x64.tar.gz" >&2
+  exit 1
+}
 base="https://github.com/nassimus26/dovy/releases/download/${tag}"
 
 cat <<RUBY
