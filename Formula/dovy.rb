@@ -12,23 +12,23 @@ class Dovy < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/nassimus26/dovy/releases/download/v0.5.0/dovy-macos-arm64.tar.gz"
-      sha256 "cadda6e2f05938a4ee9d1b192c5d6529f26e55e6435ad69d61425d15b4f7c9f7"
+      url "https://github.com/nassimus26/dovy/releases/download/v0.5.1/dovy-macos-arm64.tar.gz"
+      sha256 "4e89b5e9087c6b1cac6d7481e1e35dd3f905069d6e92538a64d40ae248d1dea6"
     end
     on_intel do
-      url "https://github.com/nassimus26/dovy/releases/download/v0.5.0/dovy-macos-x64.tar.gz"
-      sha256 "d843720e54d20fa0668dcd60f1ed4411317e26b6013635763b28b70ac5893f42"
+      url "https://github.com/nassimus26/dovy/releases/download/v0.5.1/dovy-macos-x64.tar.gz"
+      sha256 "f29bd22cefa0d6f06791dade662afd132725433a8aa629c757df072d08106de3"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/nassimus26/dovy/releases/download/v0.5.0/dovy-linux-arm64.tar.gz"
-      sha256 "554723aad826be4f91aed38491328b6afe653db8b53a927468833657a212a620"
+      url "https://github.com/nassimus26/dovy/releases/download/v0.5.1/dovy-linux-arm64.tar.gz"
+      sha256 "fb1b4b0d0f51fe3af76917aade7290c64e1040298158559b8fb0ed5ae417dfa0"
     end
     on_intel do
-      url "https://github.com/nassimus26/dovy/releases/download/v0.5.0/dovy-linux-x64.tar.gz"
-      sha256 "f8358365f425a1043a8b0c45a93181f833e041f84d577c1fa28f854d95e093f8"
+      url "https://github.com/nassimus26/dovy/releases/download/v0.5.1/dovy-linux-x64.tar.gz"
+      sha256 "cd5e6691e0d220f251a6cb749583b9f608d2f23f963359e7aaf1d2cd463cead3"
     end
   end
 
